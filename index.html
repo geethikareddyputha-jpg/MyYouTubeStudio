@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="te"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111012"><meta name="referrer" content="no-referrer">
+<title>Unseen Studio · Audio to film</title>
+<style>
+:root{color-scheme:dark;--ink:#f9f3ea;--dim:#c0b7b3;--red:#ff6a52;--line:#393438;--bg:#100f11}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 40% -25%,#3e1b1b,transparent 56%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;min-height:100vh}
+main{max-width:1020px;padding:0 24px 48px;margin:auto}button,input,select,.btn{font:inherit;accent-color:var(--red)}
+button,.btn{border:0;padding:13px 16px;border-radius:12px;color:var(--ink);font-weight:700;background:#352d2c;text-align:center;display:block;text-decoration:none;cursor:pointer;transition:filter .2s}
+button:hover,.btn:hover{filter:brightness(1.14)}button:disabled{color:#b5aaaa;opacity:.56;cursor:not-allowed}.main:disabled{color:#2b1714;opacity:.8}.main{color:#1b0b09;background:linear-gradient(120deg,#ff8765,#ff5e4a);width:100%}
+nav,header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{height:80px;border-bottom:1px solid var(--line);margin-bottom:34px}.brand{display:flex;align-items:center;gap:11px;font-weight:770;font-size:17px;letter-spacing:-.3px}.brand svg{width:34px;fill:none;stroke:#ff7558;stroke-width:1.8}.mini,footer,.num{font:600 11px/1.45 ui-monospace,monospace;letter-spacing:1.2px}
+.badge{border:1px solid #574341;color:#ffb89b;border-radius:6px;padding:5px 10px}header{margin-bottom:20px}h1{font-size:clamp(31px,4vw,43px);letter-spacing:-1.4px;margin:0;line-height:1.27}p{margin:6px 0;font-size:14px;color:var(--dim)}.num{color:#ff8d70;font-size:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1.16fr 1fr;gap:20px;align-items:start}.panel{background:#1b191c;border:1px solid var(--line);border-radius:19px;padding:18px;min-width:0}
+.stage{border-radius:15px;background:#09090a;position:relative;overflow:hidden;aspect-ratio:16/9;box-shadow:0 0 0 1px #4f3835}
+canvas,video,#art{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:contain}#art{background:radial-gradient(ellipse at 50% 60%,#842e2055,transparent 68%),linear-gradient(145deg,#1c1112,#0b0a0e)}
+#art svg{width:100%;height:100%;display:block}.fine{font-size:12px;color:var(--dim);margin:8px 0;overflow-wrap:anywhere}#message{font-weight:600;margin:14px 0 4px;overflow-wrap:anywhere;font-size:15px}#message.bad{color:#ffab9e}
+.file{position:relative;display:flex;align-items:center;gap:14px;cursor:pointer;border:1px dashed #996052;border-radius:13px;padding:21px 15px;background:#2a2021;overflow:hidden}.file:focus-within{outline:2px solid var(--red)}.file svg{width:31px;flex:none;color:var(--red)}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#name{display:block;overflow-wrap:anywhere;line-height:1.4}small{display:block;color:var(--dim);font-size:13px;font-weight:400}
+audio{width:100%;height:40px;margin-top:12px}label{display:block;font-size:14px}.options{margin:14px 0}input[type=text],select{width:100%;border:1px solid #473d40;background:#141315;padding:11px;font-size:15px;border-radius:9px;margin:6px 0 10px}input[type=range]{width:100%}
+summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0;color:#ead9d2}details{margin:10px 0}details small{margin:8px 0 12px}a{color:#ffad92}.row>button{flex:1;padding:12px 5px}.bar{height:5px;border-radius:4px;background:#3a3131;overflow:hidden;margin:13px 0}
+#pct{display:block;background:var(--red);height:100%;width:0;transition:width .25s}
+#list{max-height:220px;overflow:auto}#list div{padding:10px 0;font-size:13px;border-top:1px solid var(--line);color:#eee1da}#list b{color:#ff967f;padding-right:8px}#dl{margin-top:14px}
+[hidden]{display:none!important}fieldset{border:0;padding:0;margin:0;min-width:0}footer{border-top:1px solid var(--line);padding-top:16px;margin-top:22px;color:#b6a7a4}
+.guide{padding:5px 0 0}.guide p{margin:10px 0;font-size:13px}.link[hidden]{display:none}.link{padding:5px 0;font-size:13px;background:none;text-decoration:underline;text-align:left;color:var(--dim)}
+@media(max-width:720px){main{padding:0 15px 36px}.grid{grid-template-columns:minmax(0,1fr);gap:14px}nav{height:61px;margin-bottom:21px}.panel{padding:14px}.brand{font-size:16px}.badge{font-size:10px}header{margin-bottom:15px}.num{margin-bottom:6px}.file{padding:14px}.options{margin:8px 0}#art svg{max-height:none}#message{margin-top:10px}p{font-size:13px}h1{letter-spacing:-.9px}.left{display:contents}.stage{order:0}.panel{order:1}#status{order:2}.grid.working #status{order:1}.grid.working .panel{order:2}}
+#list{max-height:420px}#list .still{display:flex;margin-top:9px;align-items:center;gap:14px;color:#ffc393;text-decoration:none;line-height:1.5;font-weight:600}.still img{width:42%;max-width:180px;aspect-ratio:16/9;border-radius:7px;object-fit:cover}#list .still:hover{color:#fff}#list .still span{min-width:0}.options #casting{font-weight:600;color:#ffdfbb}#list div{overflow-wrap:anywhere}#channelMark{height:46px;width:46px;object-fit:contain;border-radius:50%;display:block}
+.brandmenu{border:1px solid #523b34;border-radius:14px;background:#171318;padding:14px;margin:14px 0;color:#f7e9d5}
+.brandmenu strong{letter-spacing:.3px;font-size:15px}
+.brandmenu a{color:#ffae89;font-size:13px;font-weight:650;text-decoration:none;flex-shrink:0;padding:7px 0}
+.brandmenu .cardline{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #402d28;padding:4px 0;gap:6px}
+.brandmenu button{background:none;padding:6px 0;color:#ffead1;font-weight:600;font-size:14px;text-align:left}
+.brandmenu label{margin-top:9px}.brandmenu small{font-size:12px}
+#brandPlayer{position:static;display:block;margin:7px auto;height:auto;aspect-ratio:16/9;border-radius:10px;background:#08070b}
+@media(max-width:420px){#channelMark{height:36px;width:36px}.brandmenu{padding:10px}.brandmenu strong{font-size:13px}.brandmenu select{font-size:13px}}
+</style></head><body>
+<!--
+Unseen Studio — original app code, MIT License
+Copyright (c) 2026 Unseen Studio contributors
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Libraries, model weights and cast stills are separate. YuNet is included under the MIT notice. Other models load on demand. See the credits below.
+-->
+<main>
+<nav><span class="brand"><img id="channelMark" alt="Unseen Files Telugu">Unseen Studio</span><span class="mini badge" id="format">1080p · 24 FPS</span></nav>
+<header><div><div class="num">UNSEEN FILES &nbsp; / &nbsp; తెలుగు</div>
+<h1>వాయిస్ నుంచి వీడియో</h1><p>ఆడియో ఎంచుకో. కథకు తగ్గ AI సీన్లు, మ్యూజిక్, ఎడిటింగ్ ఆటోమేటిక్‌గా వస్తాయి.</p></div></header>
+<div class="grid" id="grid">
+<div class="left">
+<div class="stage">
+<div id="art"><svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="wave"><stop stop-color="#b84034"/><stop offset=".47" stop-color="#ffc795"/><stop offset=".7" stop-color="#ff6a52"/><stop offset="1" stop-color="#832e29"/></linearGradient></defs>
+<g fill="none" stroke="#f0876d" opacity=".22"><circle cx="320" cy="180" r="128"/><circle cx="320" cy="180" r="102" stroke-dasharray="2 7"/><circle cx="320" cy="180" r="74"/><path d="M36 68V36H68M572 36H604V68M604 292V324H572M68 324H36V292M0 180H640"/></g>
+<path id="waveform" stroke="url(#wave)" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#f3c9af" font-family="monospace" font-size="14" letter-spacing="2"><circle fill="#ff7452" cx="66" cy="62" r="5"/><text x="81" y="67">VOICE</text><text x="572" y="67" text-anchor="end">16:9</text><text id="timer" x="320" y="300" text-anchor="middle">00:00</text></g></svg></div>
+<canvas id="screen" width=1920 height=1080 hidden></canvas>
+<video id="final" controls playsinline hidden></video>
+</div>
+<div id="status" aria-live="polite"><div id="message">మొదటిసారి Wi-Fi వాడు</div>
+<div class="bar" hidden id="track"><i id="pct"></i></div>
+<div id="hint" class="fine">AI మోడళ్లకు సుమారు 1.2 GB డేటా అవసరం. నీ ఫోన్‌లోనే వీడియో తయారవుతుంది.</div>
+<a class="btn main" id="dl" hidden>↓ Download</a>
+<button id="cancel" hidden>ఆపు</button>
+<details id="board" hidden><summary id="sceneHead">Scene timings</summary><div id="list"></div></details>
+</div>
+</div>
+<section class="panel">
+<fieldset id="controls">
+<label class="file"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 14v5m5-10v15M14 3v26m6-20v15m6-12v9m4-7v5"/></svg>
+<span><b id="name">+ తెలుగు ఆడియో ఎంచుకో</b><small id="meta">WAV · MP3 · M4A</small></span>
+<input id="pick" type=file accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac" aria-label="Voice file"></label>
+<audio id="listen" controls hidden></audio>
+<div class="options"><label>కథ పేరు <small style="display:inline">· కావాలంటే</small><input id="title" type=text maxlength=52 placeholder="ఉదా. నాలుగో ఫోటో"></label>
+<label>దృశ్యాలు<select id="casting"><option value="hd">ఫోన్ HD · పాత్రలు + కొత్త AI సీన్లు</option><option value="flux">FLUX.2 · కొత్త AI పాత్రలు · WebGPU</option><option value="album">నాలుగో ఫోటో · పాత సీన్లతో ఎడిట్</option></select></label><small>ఫోన్ HDలో కథకు సరిపడే పాత చిత్రాలు కూడా వాడుతుంది. నాలుగో ఫోటో పరిచయంలో ఏడు షాట్లు ముందే సిద్ధంగా ఉన్నాయి.</small><section class="brandmenu">
+<div class="row"><strong>Unseen Files Telugu</strong><a data-brand="logo.png" download="Unseen-Files-Telugu-Logo.png">↓ Logo</a></div>
+<div class="cardline"><button type="button" data-watch="intro.mp4">▶ ఇంట్రో · 14s</button><a data-brand="intro.mp4" download="Unseen-Intro.mp4">↓ MP4</a></div>
+<div class="cardline"><button type="button" data-watch="outro.mp4">▶ ఎండింగ్ · 15s</button><a data-brand="outro.mp4" download="Unseen-Outro.mp4">↓ MP4</a></div>
+<video playsinline controls hidden preload="none" id="brandPlayer"></video>
+<label>నీ ఆడియోలో ఏముంది?<select id="brandMode"><option value="auto">Auto · వాయిస్‌ని బట్టి</option><option value="story">కథ మాత్రమే · రెండు క్లిప్స్ జోడించు</option><option value="embedded">ఇంట్రో, ఎండింగ్ ఉన్నాయి · వాయిస్ అలాగే ఉంచు</option></select></label>
+<small>ప్రతి కథలో పైన కుడివైపు ఒకే లోగో ఉంటుంది. వాయిస్‌లో ఇప్పటికే ఛానల్ పరిచయం ఉంటే Auto దాన్ని గుర్తించడానికి ప్రయత్నిస్తుంది. డబుల్‌గా వస్తే మూడో ఆప్షన్ ఎంచుకో.</small>
+</section>
+<details><summary>మ్యూజిక్, ఛానల్ పేరు, సెట్టింగ్స్</summary>
+<input type="hidden" id="channel" value="UNSEEN FILES TELUGU">
+<label>సస్పెన్స్ మ్యూజిక్ <b id="vol">80%</b><input id="music" type=range min=0 max=100 value=80></label>
+<label>సీన్ నిడివి<select id="pace"><option value="6.1">సుమారు 6 సెకన్లు</option><option value="4.6">సుమారు 5 సెకన్లు</option><option value="10">సుమారు 10 సెకన్లు · తక్కువ సీన్లు</option></select></label>
+<label>వీడియో సైజు<select id="size"><option value=1920>Full HD · 1920 × 1080</option><option value=1280>HD · 1280 × 720</option></select></label>
+<label>AI ప్రాసెసింగ్<select id="device"><option value=auto>Auto · WebGPU / CPU</option><option value=cpu>CPU · నెమ్మదిగా</option></select></label>
+<label>కొత్త వెర్షన్<select id="version"><option value=1>Take 1</option><option value=2>Take 2 · వేరే సీన్లు</option><option value=3>Take 3 · వేరే సీన్లు</option></select></label>
+</details></div>
+<small id="need" style="margin:3px 0 13px">మొదటి డౌన్‌లోడ్ ≈ 1.2 GB · Wi-Fi వాడు</small>
+<button id="go" class="main" disabled>Generate full video</button>
+<button id="trial" style="width:100%;margin-top:9px" disabled>ఇంట్రోతో కథలో తొలి 15 సెకన్లు చూడు</button>
+</fieldset>
+<p class="fine">వీడియో సేవ్ అయ్యేవరకు ట్యాబ్ తెరిచి ఉంచు. ఫోన్ లాక్ చేయకు. పెద్ద కథలకు ఎక్కువ సమయం, మెమరీ అవసరం.</p>
+</section></div>
+<div class="guide"><a class="link" style="display:block" id="recover" hidden download="Unseen-last.mp4">↓ చివరిసారి సేవ్ చేసిన MP4</a>
+<details><summary>మొదటిసారి ఎలా వాడాలి?</summary>
+<p>Chrome లో ఈ పేజీ తెరిచి Gemini TTS ఆడియో ఎంచుకో. చిన్న టెస్ట్‌తో మొదలుపెట్టు. నచ్చితే Generate full video నొక్కు. ఫొటోలు, ప్రాంప్ట్, API కీ అవసరం లేదు.</p>
+<p>Whisper వాయిస్‌ని ఇంగ్లీష్‌లోకి అర్థం చేసుకుని సీన్లకు టైమింగ్స్ ఇస్తుంది. మాటల్లో పేర్లు, స్థలాలు తప్పుగా రావచ్చు. సీన్లలో ముఖాలు మారొచ్చు. ఫోన్ HD మోడ్‌లో కొత్త 512 × 512 సీన్లను 16:9కి కట్ చేసి Real-ESRGANతో పెంచుతుంది. నాలుగో ఫోటో మోడ్ పాత షాట్లనే వాడుతుంది. FLUX.2 మోడ్ 1280 × 720 చిత్రాలు గీసి 1080pకి పెంచుతుంది. ఇది ఎక్కువ మెమరీ ఉన్న WebGPU డివైస్‌లో మాత్రమే ప్రయత్నించు. కొత్త AI చిత్రాలకు YuNetతో ముఖాలు చెక్ చేస్తుంది. సందేహం వస్తే లైబ్రరీ నుంచి ఇంకో షాట్ వాడుతుంది. కొన్ని లోపాలు మిగలొచ్చు. ఫొటోలు విడిగా కావాలంటే వీడియో కింద JPG డౌన్‌లోడ్ నొక్కు. కెమెరా కదలికలు, మ్యూజిక్, కట్స్ ఆటోమేటిక్‌గా వస్తాయి. పాత్రల లిప్ సింక్ లేదా పూర్తి యానిమేషన్ లేదు.</p>
+<p>బ్రౌజర్‌కి సరిపడే వీడియో ఫార్మాట్‌ని యాప్ ఎంచుకుంటుంది. సేవ్ చేసిన వీడియోను YouTubeలో పెట్టే ముందు పూర్తిగా చూసుకో. అవసరమైతే AI దృశ్యాలుగా గుర్తించు.</p></details>
+<details><summary>మధ్యలో ఆగిందా?</summary>
+<p>అదే ఫైల్, అదే సెట్టింగ్స్‌తో మళ్ళీ నొక్కు. డివైస్‌లో మిగిలిన సీన్లను వాడుతుంది. ఇంటర్నెట్ సరిగా ఉందో చూడు. ఇతర ట్యాబ్‌లు మూసి, CPU లేదా HD ఎంచుకో. బ్రౌజర్ మెమరీ చాలకపోతే ఎక్కువ RAM ఉన్న పరికరంలో ప్రయత్నించు.</p>
+<p>ఆడియో, వీడియోను యాప్ సర్వర్‌కి పంపదు. కోడ్, మోడళ్లు jsDelivr, esm.sh, Hugging Face నుండి వస్తాయి. టైమింగ్స్, అనువాదం, సీన్లు, చివరి వీడియో ఈ బ్రౌజర్‌లో ఉండొచ్చు. ప్రైవేట్ ట్యాబ్‌లో క్యాష్ నిలవకపోవచ్చు. రిఫ్రెష్ చేసే ముందు వీడియో డౌన్‌లోడ్ చేసుకో.</p>
+<button class="link" id="clear">ఈ డివైస్‌లోని ప్రాజెక్ట్ క్యాష్ తొలగించు</button></details>
+<details><summary>Open source &amp; model credits</summary>
+<p><a href="https://github.com/huggingface/transformers.js">Transformers.js</a> · <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a> · <a href="https://github.com/Vanilagy/mediabunny">Mediabunny</a> · <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> · <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a> (<a href="https://huggingface.co/Heliosoph/realesrgan-onnx">ONNX</a>) · <a href="https://github.com/huggingface/diffusers.js">Diffusers.js</a> · <a href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit">Bonsai FLUX.2 Klein 4B</a> · <a href="https://huggingface.co/Xenova/whisper-small">Whisper Small</a> · <a href="https://huggingface.co/Xenova/clip-vit-base-patch32">CLIP</a> · <a href="https://huggingface.co/skillsafeai/sdxs-512-dreamshaper-onnx-webgpu">SDXS DreamShaper ONNX</a>.</p>
+<p>Image model by IDKiro, based on DreamShaper 8 by Lykon. TAESD by Ollin Boer Bohan. Model usage restrictions apply. Read the <a href="https://huggingface.co/IDKiro/sdxs-512-dreamshaper">model terms</a>. Use only narration you can publish.</p>
+</details></div>
+<footer><span>UNSEEN STUDIO</span><span>UNSEEN FILES TELUGU · V4</span></footer>
+<noscript>JavaScript అవసరం.</noscript></main><script>
+'use strict';
+
+// Dedicated workers release the previous neural network before loading the next.
+async function brain(){
+ self.onmessage=async({data:d})=>{
+ const tell=(text,n=0)=>self.postMessage({text,n}),done=(answer,transfer=[])=>self.postMessage({done:true,answer},transfer);
+ const HF='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/';
+ const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+ const SD='https://huggingface.co/skillsafeai/sdxs-512-dreamshaper-onnx-webgpu/resolve/b23bf8f4f809a0beb6d095bf52b5854e0b66caef/';
+ const cores=self.crossOriginIsolated?Math.min(3,navigator.hardwareConcurrency||1):1;
+ try{
+  if(d.stage==='words'||d.stage==='tokens'){
+   let h=await import(HF+'transformers.min.js');
+   h.env.allowLocalModels=false;h.env.backends.onnx.wasm.wasmPaths=HF;h.env.backends.onnx.wasm.numThreads=cores;
+   if(d.stage==='tokens'){
+    const tk=await h.AutoTokenizer.from_pretrained('Xenova/clip-vit-base-patch32',{revision:'6b7c523703ae26e39be4b03774966f8571c7f523'});
+    let ids=d.prompts.map(p=>tk(p,{padding:'max_length',truncation:true,max_length:77}).input_ids.data);
+    done(ids);return
+   }
+   tell('Whisper · తెలుగు వాయిస్ మోడల్');
+   let last=0;
+   const asr=await h.pipeline('automatic-speech-recognition','Xenova/whisper-small',{device:'wasm',dtype:'q8',revision:'2d67713f236afa48a18992566e7647f6ca848e13',progress_callback:p=>{
+    if(p.status==='progress'&&p.total>5000000&&Date.now()-last>350){last=Date.now();tell('Whisper · '+(p.file.includes('decoder')?'2/2':'1/2')+' · '+Math.round(p.loaded/1e6)+' MB')}
+   }});
+   const rate=16000,buf=d.pcm;
+   let a=d.partial?.a||0,lines=d.partial?.lines||[];
+   while(a<buf.length){
+    let b=Math.min(buf.length,a+29*rate);
+    // Choose a quiet gap near the end of a Whisper window, not the middle of a word.
+    if(b<buf.length){
+     let best=Infinity,edge=b;
+     for(let j=b-4*rate;j<b-rate*.06;j+=320){
+      let e=0;for(let i=j;i<j+800;i+=4)e+=buf[i]**2;
+      if(e<=best){edge=j+400;best=e}
+     }
+     b=edge
+    }
+    tell('తెలుగు వాయిస్ · '+Math.round(a/rate)+' – '+Math.round(b/rate)+' s',a/buf.length);
+    let out=await asr(buf.subarray(a,b),{language:'telugu',task:'translate',return_timestamps:true,max_new_tokens:210});
+    let parts=out.chunks?.length?out.chunks:[{text:out.text,timestamp:[0,(b-a)/rate]}];
+    for(let item of parts){
+     const text=item.text.trim().replace(/\[[^\]]*\]/g,'').trim(),ts=item.timestamp||[0,null];
+     let start=a/rate+Math.max(0,ts[0]??0),end=Math.min(b/rate,ts[1]==null?b/rate:a/rate+ts[1]);
+     if(!/[a-zA-Z]/.test(text)||end<=start)continue;
+     if(lines.at(-1)?.text===text)lines.at(-1).end=end;else lines.push({start,end,text})
+    }
+    a=b;self.postMessage({partial:{a,lines}})
+   }
+   done(lines);return
+  }
+  if(d.stage==='flux'){
+   const name='prism-ml/bonsai-image-ternary-4B-mlx-2bit',revision='2c24c81b934a658ba5590cf39088ba929985b4a8';
+   if(!self.navigator.gpu)throw Error('WebGPU అవసరం. ఫోన్ కోసం HD మోడ్ ఎంచుకో.');
+   tell('FLUX.2 · WebGPU తనిఖీ');
+   const {DiffusionPipeline,Generator}=await import('https://esm.sh/@huggingface/diffusers@0.0.1-preview.2/es2022/diffusers.bundle.mjs');
+   const support=await DiffusionPipeline.checkAvailability(name,{revision});
+   if(!support.ok)throw Error('FLUX.2 · '+(support.reason||'WebGPU unsupported')+' · ఫోన్ HD మోడ్ ఎంచుకో.');
+   let last=0;
+   const pipe=await DiffusionPipeline.from_pretrained(name,{revision,device_map:'cpu',progress_callback:ev=>{
+    if(Date.now()-last>500){last=Date.now();tell('FLUX.2 · '+(ev.component||ev.phase)+(ev.loaded?' · '+Math.round(ev.loaded/1e6)+' MB':''),.04)}
+   }});
+   try{
+    pipe.enable_model_cpu_offload();
+    for(let [i,item] of d.items.entries()){
+      let res=await pipe({prompt:item.prompt,width:1280,height:720,num_inference_steps:4,generator:new Generator().manual_seed(item.seed),progress_callback:(s,j,n)=>{
+       tell('FLUX.2 · '+(i+1)+' / '+d.items.length+' · '+s+(n?' '+j+'/'+n:''),.07+.93*(i+(n?j/n:0))/d.items.length)
+      }});
+      const canvas=res.images[0].toCanvas(),test=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+      let lo=255,hi=0;for(let k=0;k<test.length;k+=724){lo=Math.min(lo,test[k]);hi=Math.max(hi,test[k])}
+      if(hi-lo<8)throw Error('FLUX.2 returned no image. ఫోన్ HD మోడ్ ఎంచుకో.');
+      self.postMessage({shot:{id:item.id,blob:await canvas.convertToBlob({type:'image/jpeg',quality:.96})}})
+    }
+   }finally{await pipe.dispose()}
+   done(true);return
+  }
+  const ort=await import(ORT+'ort.webgpu.bundle.min.mjs');
+  ort.env.wasm.numThreads=cores;ort.env.wasm.wasmPaths=ORT;
+  let gpu=false;
+  if(!d.cpu&&navigator.gpu)try{const a=await navigator.gpu.requestAdapter();gpu=!!a?.features.has('shader-f16')}catch{}
+  const platform=gpu?'WebGPU':'CPU';
+  async function model(file,size){
+   const u=SD+file+'.onnx',name=file==='text_encoder'?'CLIP':file==='unet'?'DreamShaper':'Decoder';
+   let cache;try{cache=await caches.open('unseen-weights-v2')}catch{}
+   let res=await cache?.match(u);
+   if(!res){
+    tell(name+' · '+Math.ceil(size/1e6)+' MB · మొదటి డౌన్‌లోడ్');
+    res=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!res.ok)throw Error(name+' download HTTP '+res.status);
+    let n=0,last=0;
+    let body=res.body.pipeThrough(new TransformStream({transform(chunk,ctl){
+      n+=chunk.length;ctl.enqueue(chunk);
+      if(Date.now()-last>450){tell(name+' · '+Math.round(n/1e6)+' / '+Math.ceil(size/1e6)+' MB');last=Date.now()}
+    }}));
+    if(cache){
+     try{await cache.put(u,new Response(body,{headers:{'Content-Type':'application/octet-stream'}}));res=await cache.match(u)}
+     catch{res=await fetch(u,{credentials:'omit'});if(!res.ok)throw Error(name+' download error')}
+    }else res=new Response(body)
+   }
+   let weights=new Uint8Array(await res.arrayBuffer());
+   if(weights.byteLength!==size){await cache?.delete(u);throw Error(name+' incomplete download. మళ్ళీ ప్రారంభించు.')}
+   tell(name+' · '+platform+' సిద్ధమవుతోంది');
+   return await ort.InferenceSession.create(weights,{executionProviders:[gpu?'webgpu':'wasm'],graphOptimizationLevel:'basic',enableCpuMemArena:false,logSeverityLevel:3})
+  }
+  const T=(type,data,dims)=>new ort.Tensor(type,data,dims);
+  const run=async(s,feeds)=>{let result=await s.run(feeds),y=result[s.outputNames[0]],copy=y.data.slice();for(let t of [...Object.values(feeds),...Object.values(result)])t.dispose?.();return copy};
+  if(d.stage==='finish'){
+   const check=await ort.InferenceSession.create(d.model,{executionProviders:['wasm'],graphOptimizationLevel:'basic',logSeverityLevel:3});
+   let sr;
+   if(!d.pro){
+    const url='https://huggingface.co/Heliosoph/realesrgan-onnx/resolve/488e5dda07333179f229a6205d92135eea4c25e9/realesr-general-x4v3.onnx';
+    let cache;try{cache=await caches.open('unseen-weights-v2')}catch{}
+    const res=await cache?.match(url)||await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!res.ok)throw Error('Real-ESRGAN HTTP '+res.status);
+    const data=await res.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
+    if(hash!=='09b757accd747d7e423c1d352b3e8f23e77cc5742d04bae958d4eb8082b76fa4'){await cache?.delete(url);throw Error('Real-ESRGAN download mismatch')}
+    try{await cache?.put(url,new Response(data))}catch{}
+    sr=await ort.InferenceSession.create(new Uint8Array(data),{executionProviders:[gpu?'webgpu':'wasm'],graphOptimizationLevel:'basic',enableCpuMemArena:false,logSeverityLevel:3})
+   }
+   const canvas=(w,h)=>new OffscreenCanvas(w,h),src=canvas(640,640),g=src.getContext('2d',{willReadFrequently:true});
+   const small=canvas(512,288).getContext('2d',{willReadFrequently:true}),big=canvas(2048,1152),b=big.getContext('2d');
+   const hd=canvas(1920,1080),out=hd.getContext('2d');out.imageSmoothingQuality='high';
+   async function approve(img,portrait){
+    let crop=img.width*9/16;g.fillStyle='#000';g.fillRect(0,0,640,640);g.drawImage(img,0,(img.height-crop)*.5,img.width,crop,0,140,640,360);
+    let len=640*640,input=new Float32Array(3*len),data=g.getImageData(0,0,640,640).data;
+    for(let i=0;i<len;i++){input[i]=data[4*i+2];input[i+len]=data[4*i+1];input[i+2*len]=data[4*i]}
+    const feeds=T('float32',input,[1,3,640,640]),res=await check.run({input:feeds}),found=[];
+    for(let k of [8,16,32]){
+     let cols=640/k,cls=res['cls_'+k].data,obj=res['obj_'+k].data,bbox=res['bbox_'+k].data,kps=res['kps_'+k].data;
+     for(let n=0;n<cls.length;n++){
+      let conf=Math.sqrt(Math.min(1,Math.max(0,cls[n]))*Math.min(1,Math.max(0,obj[n])));
+      if(conf<.56)continue;
+      let x=n%cols,y=Math.floor(n/cols),cx=(x+bbox[4*n])*k,cy=(y+bbox[4*n+1])*k;
+      let w=Math.exp(bbox[4*n+2])*k,h=Math.exp(bbox[4*n+3])*k;
+      if(cy<138||cy>502||w<38)continue;
+      const P=i=>[(x+kps[10*n+2*i])*k,(y+kps[10*n+2*i+1])*k];
+      let [e,f,nose,l,r]=[0,1,2,3,4].map(P);
+      const eye=f[0]-e[0],mouth=r[0]-l[0],ey=(e[1]+f[1])*.5,lip=(l[1]+r[1])*.5;
+      let ok=conf>=.81&&eye>w*.2&&eye<w*.72&&Math.abs(f[1]-e[1])<eye*.52&&mouth>w*.14&&mouth<w*.67&&nose[0]>e[0]-eye*.16&&nose[0]<f[0]+eye*.16&&nose[1]>ey&&nose[1]<lip&&lip-ey>h*.17&&lip-ey<h*.62&&ey>154&&lip<490&&w/h>.48&&w/h<1.35;
+      found.push({cx,cy,w,h,conf,ok})
+     }
+    }
+    for(let t of [feeds,...Object.values(res)])t.dispose();
+    let faces=[];
+    for(let f of found.sort((a,b)=>b.conf-a.conf))if(!faces.some(x=>Math.abs(x.cx-f.cx)<x.w*.45&&Math.abs(x.cy-f.cy)<x.h*.45))faces.push(f);
+    return portrait?faces.length===1&&faces[0].ok&&faces[0].w>=64:!faces.length
+   }
+   for(let [j,item] of d.items.entries()){
+    let {id,blob,portrait}=item,im=await createImageBitmap(blob);
+    tell('YuNet · ముఖాల తనిఖీ '+(j+1)+' / '+d.items.length,j/d.items.length);
+    if(!await approve(im,portrait)){im.close();self.postMessage({shot:{id,swap:true}});continue}
+    if(d.pro){out.drawImage(im,0,0,1920,1080);im.close()}
+    else{
+     const w=512,h=288,edge=12,tw=256,th=144,X=tw+2*edge,Y=th+2*edge,num=X*Y;
+     small.drawImage(im,0,(im.height-288)/2,512,288,0,0,w,h);im.close();
+     const pic=small.getImageData(0,0,w,h).data;
+     for(let y=0;y<h;y+=th)for(let x=0;x<w;x+=tw){
+      tell('Real-ESRGAN · HD '+(j+1)+' / '+d.items.length+' · '+platform,(j+(2*y/th+x/tw)/4)/d.items.length);
+      let plane=new Float32Array(3*num);
+      for(let i=0;i<num;i++){
+        let r=Math.min(h-1,Math.max(0,y+Math.floor(i/X)-edge)),c=Math.min(w-1,Math.max(0,x+i%X-edge)),k=(r*w+c)*4;
+        plane[i]=pic[k]/255;plane[i+num]=pic[k+1]/255;plane[i+2*num]=pic[k+2]/255
+      }
+      let data=await run(sr,{input:T('float32',plane,[1,3,Y,X])});
+      const tile=b.createImageData(tw*4,th*4),buf=tile.data;
+      for(let v=0;v<th*4;v++)for(let u=0;u<tw*4;u++){
+       let q=(v+edge*4)*X*4+u+edge*4,idx=(v*tw*4+u)*4;
+       buf[idx]=data[q]*255;buf[idx+1]=data[q+16*num]*255;buf[idx+2]=data[q+32*num]*255;buf[idx+3]=255
+      }
+      b.putImageData(tile,x*4,y*4)
+     }
+     out.drawImage(big,0,0,1920,1080)
+    }
+    self.postMessage({shot:{id,blob:await hd.convertToBlob({type:'image/jpeg',quality:.95})}})
+   }
+   await check.release();if(sr)await sr.release();done(true);return
+  }
+  if(d.stage==='embeds'){
+    const clip=await model('text_encoder',246275486),features=[];
+    for(let i=0;i<d.ids.length;i++){
+     tell('సీన్ వివరాలు · '+(i+1)+' / '+d.ids.length,i/d.ids.length);
+     features.push(await run(clip,{input_ids:T('int64',d.ids[i],[1,77])}))
+    }
+    await clip.release();done(features,features.map(x=>x.buffer));return
+  }
+  const decoder=await model('vae_decoder',2467568),net=await model('unet',631766742);
+  const shape=[1,4,64,64],sigma=14.614646911621094;
+  const canvas=new OffscreenCanvas(512,512),g=canvas.getContext('2d');
+  let draws=d.features;
+  for(let j=0;j<draws.length;j++){
+   const {id,seed,feature}=draws[j];let r=seed||1;
+   tell('AI సీన్ '+(j+1)+' / '+draws.length+' · '+platform,j/draws.length);
+   function rand(){r=(Math.imul(r,1664525)+1013904223)>>>0;return (r+.5)/4294967296}
+   let n=Float32Array.from({length:16384},()=>Math.sqrt(-2*Math.log(rand()))*Math.cos(2*Math.PI*rand())*sigma);
+   let eps=await run(net,{sample:T('float32',n.map(x=>x/Math.sqrt(sigma*sigma+1)),shape),timestep:T('float32',Float32Array.of(999),[1]),encoder_hidden_states:T('float32',feature,[1,77,768])});
+   let latent=n.map((x,i)=>x-sigma*eps[i]);
+   let y=await run(decoder,{latent:T('float32',latent,shape)});
+   let img=g.createImageData(512,512),p=img.data,lo=255,hi=0;
+   for(let i=0;i<262144;i++){p[4*i]=(y[i]+1)*127.5;p[4*i+1]=(y[262144+i]+1)*127.5;p[4*i+2]=(y[524288+i]+1)*127.5;p[4*i+3]=255;lo=Math.min(lo,p[i*4]);hi=Math.max(hi,p[i*4])}
+   if(hi-lo<8)throw Error('AI output is blank. CPU mode లో ప్రయత్నించు.');
+   g.putImageData(img,0,0);
+   let blob=await canvas.convertToBlob({type:'image/jpeg',quality:.965});
+   self.postMessage({shot:{id,blob}})
+  }
+  done(true)
+ }catch(e){self.postMessage({error:String(e.message||e).slice(0,350)})}
+ }
+}
+
+const locations=[["photo ?booth|photo machine|photo cabin", "inside an antique brass photo booth with red velvet curtains"], ["fairground|fun ?fair|festival|exhibition|carnival|ferris wheel", "twilight European fairground, golden lamps, Ferris wheel"], ["railway station|train station|platform", "misty train platform"], ["train|railway", "vintage train carriage at night"], ["hospital|ward|clinic", "cold empty hospital hallway"], ["lift|elevator", "old brass elevator, dim lamp"], ["basement|cellar", "damp stone cellar"], ["attic", "dusty attic with exposed rafters"], ["bed(room)?|pillow|blanket", "shadowy bedroom, moonlit curtains"], ["kitchen", "dim old kitchen"], ["bathroom", "old tiled bathroom"], ["corridor|hallway|hall", "long shadowy hallway"], ["stair(s|case)?|steps", "dark wooden staircase"], ["police station", "police station, case files"], ["school|classroom", "empty classroom at twilight"], ["forest|woods|jungle", "foggy forest"], ["beach|ocean|sea", "windswept coast"], ["river|lake|pond", "misty water at dusk"], ["cemetery|graveyard|graves?", "old cemetery in fog"], ["temple", "ancient stone temple"], ["church|chapel", "old gothic church"], ["hotel", "grand old hotel, art deco"], ["office", "dim office, warm desk lamp"], ["village|hamlet|town", "misty small town"], ["car|taxi|truck", "car on deserted road"], ["street|road|lane", "empty street, wet cobblestones"], ["mansion|palace|castle", "grand gothic mansion"], ["house|home|cottage", "old house, warm lamplight"]],people=[["grandma|grandmother|granny|old woman|elderly lady", "silver haired grandmother in black"], ["grandpa|grandfather|elderly man|old man", "elderly man with grey beard"], ["girl|daughter|little sister|chinni|chinny", "girl in a red wool coat"], ["boy|son|little brother", "boy in blue sweater"], ["mom|mum|mother|mommy", "mother in a forest green coat"], ["dad|father|daddy", "father with grey temples, wool jacket"], ["officer|police|policemen|inspector", "uniformed police officer"], ["detective|investigator", "detective in trench coat"], ["siri|siree|woman|lady|sister|wife", "young brunette woman in a camel coat"], ["balu|baloo|brother|husband|man|guy", "dark haired young man in navy peacoat"], ["ghost|apparition|shadowy figure|spirit", "faint human silhouette in mist"]],objects=[["photo(graph)?s?|pictures?|photo strip", "faded photographic print"], ["rock(s)?|stones?", "stones hitting a window"], ["mirror", "reflection in antique mirror"], ["camera|lens", "vintage camera lens"], ["phone|call|ringing", "ringing phone"], ["diary|book|journal", "worn leather journal"], ["key", "tarnished key"], ["window", "moonlit window"], ["knock(ed|ing)?|door", "closed wooden door"], ["footsteps?|walking", "feet on a creaking floor"], ["letter|envelope", "sealed letter"], ["clock|watch", "antique clock face"], ["candle|flame", "lit candle in the dark"], ["ribbon|braid|hair", "braided hair, silk ribbon"], ["scissors", "steel scissors"], ["doll", "old porcelain doll"], ["shadow(s)?", "human shadow on the wall"]];
+function plan(lines,D,aim=6.3){
+ if(!lines?.length)throw Error('వాయిస్ అర్థం కాలేదు. క్లియర్ తెలుగు ఆడియోతో మళ్ళీ ప్రయత్నించు.');
+ let cuts=[0],pos=0;
+ while(D-cuts.at(-1)>aim*1.42){
+  const a=cuts.at(-1),target=a+aim;
+  let pick=target,best=Infinity;
+  while(pos<lines.length&&lines[pos].start<a+.58*aim)pos++;
+  for(let j=pos;j<lines.length&&lines[j].start<Math.min(a+aim*1.42,D-aim*.42);j++){
+   let x=lines[j],score=Math.abs(x.start-target)-(j&&/[.!?]$/.test(lines[j-1].text)?.48:0)-(j?Math.max(0,Math.min(.5,x.start-lines[j-1].end)):0);
+   if(score<best){best=score;pick=x.start}
+  }
+  cuts.push(pick)
+ }
+ cuts.push(D);let prev=[],place='',lastFlash=-10;
+ const has=(t,p)=>new RegExp('\\b(?:'+p+')\\b','i').test(t),hits=(t,rules)=>rules.filter(([p])=>has(t,p)).map(x=>x[1]);
+ const context=lines.filter(l=>l.start<50).map(l=>l.text).join(' ');
+ place=hits(context,locations)[0]||'moody amber light at dusk';
+ const subject=hits(context,objects)[0]||place;
+ let shots=[];
+ const detailProps={
+ 'faded photographic print':'macro photograph of a stack of antique sepia polaroid photos, tiny mysterious figure visible inside the top photograph, white paper border, on a walnut tabletop',
+ 'stones hitting a window':'an old house window shattering as a stone hits the glass, glass splinters, garden at night',
+ 'vintage camera lens':'extreme close up of an antique brass camera, large circular black lens, velvet curtain',
+ 'closed wooden door':'old carved oak door with heavy brass knocker in a shadowy hall, thin strip of light underneath',
+ 'ringing phone':'closeup of a single ringing phone on a bedside table in a dark room',
+ 'reflection in antique mirror':'a shadow in an ornate antique mirror in a room lit by one candle',
+ 'worn leather journal':'macro of a leather diary with yellowed pages and a brass clasp on a wooden desk',
+ 'antique clock face':'macro shot of an old ticking wall clock at midnight, polished brass hands'
+ };
+ for(let i=0;i<cuts.length-1;i++){
+  let a=cuts[i],b=cuts[i+1],near=lines.filter(l=>l.end>a&&l.start<b);
+  if(!near.length)near=[lines.reduce((x,y)=>Math.abs(x.start-a)<Math.abs(y.start-a)?x:y)];
+  let s=near.map(l=>{
+   if(l.end-l.start<aim*1.4||l.start>=b||l.end<=a)return l.text;
+   const words=l.text.split(/\s+/),rate=words.length/(l.end-l.start);
+   return words.slice(Math.max(0,Math.floor((a-l.start)*rate)-2),Math.ceil((b-l.start)*rate)+2).join(' ')
+  }).join(' ').replace(/\s+/g,' ').trim();
+  let cast=hits(s,people),prop=hits(s,objects),where=hits(s,locations);
+  if(where.length)place=where[0];if(cast.length)prev=cast.slice(0,2);else if(has(s,'he|she|his|they|them|her|their|him'))cast=prev;
+  let cue=has(s,'knock(s|ed|ing)?|bang(s|ed|ing)?')?'knock':has(s,'flashed|flash|shutter|lightning|camera clicked|took a (photo|picture)')&&a-lastFlash>6?'flash':has(s,'scream(ed|ing)?|suddenly|terrified|shocked|disappear(ed)?|frightened|dead|blood|crying|vanished|strange')?'shock':has(s,'midnight|dark(ness)?|power cut|blackout')?'dim':'';
+  if(cue==='flash')lastFlash=a;
+  let shot=['wide establishing shot','medium shot','close up','over the shoulder shot','low angle shot','tight close up','view from behind','wide shot'][i%8];
+  let details=s.replace(/[^A-Za-z0-9 ,.'-]/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,23).join(' ');
+  let focus=[...prop.slice(0,1),...cast.slice(0,2),place].join(', ');
+  if(/subscribe|welcome to unseen|comment below|youtube channel|next video|like this video|going to listen/i.test(s)&&!prop.length){
+   details='aged case folder on a desk, antique brass lamp and deep shadows';focus=subject
+  }else if(!prop.length&&!cast.length&&!where.length&&!has(s,'run|walk|open|look|find|see|hear|sound|stood|scream|found|saw|cry|close|talk'))focus=subject+', '+place;
+  let prompt;
+  const product=detailProps[prop[0]];
+  if(product&&(!cast.length||i%3===0)){
+   prompt=product+', '+(where[0]||'moody interior')+', professional still life photography, fine texture, amber light, dramatic cast shadows, cinematic mystery movie, 35mm, sharp focus'
+  }else{
+   const action=details.replace(/^(but |and |then |if you |you will |do you |just |imagine |suppose |what if )+/i,'');
+   prompt=[shot,focus,action,'live action photograph, mystery thriller film still, natural features, dark shadows, warm practical lights, lifelike, shot on Kodak film'].join(', ')
+  }
+  shots.push({a,b,cue,prompt,text:s,id:i})
+ }
+ return shots
+}
+
+const base64bytes=x=>Uint8Array.from(atob(x),v=>v.charCodeAt(0));
+function direct(shots,lines,D,m){
+ const all=lines.map(x=>x.text).join(' '),start=lines.filter(x=>x.start<7).map(x=>x.text).join(' ');
+ const photo=/photo ?booth|fourth photo|నాలుగో ఫోటో|నాలుగో ఫొటో/i.test(all+' '+m.title)||/(photo|picture).*(photo|picture)/i.test(start);
+ const fresh=m.mode==='flux',album=m.mode==='album',seq=[],counts={};
+ const intro=lines.find(l=>l.start<45&&/welcome|unseen files/i.test(l.text));
+ m.inAt=intro?.start??(D>16?10.5:Math.max(0,D-3));
+ m.outAt=Math.min(D,m.inAt+Math.max(2.7,Math.min(4.4,intro?intro.end-intro.start:3)));
+ m.titleAt=lines.find(x=>x.start>=m.outAt&&x.start<40&&/today|tonight|story of|going to listen/i.test(x.text))?.start??Math.max(20,m.outAt+3);
+ let cursor=0;
+ if(!fresh&&photo&&D>=4&&D<11&&/photo|picture/i.test(start)){
+  const t=[0,D*.323,D*.69,D];
+  return [0,33,4].map((asset,id)=>({id,asset,a:t[id],b:t[id+1],push:true,cue:['print','cut','shock'][id],text:lines.filter(x=>x.end>t[id]&&x.start<t[id+1]).map(x=>x.text).join(' ')}))
+ }
+ if(!fresh&&photo&&D>=11&&/photo|picture/i.test(start)&&m.inAt>=9.5){
+  const question=lines.find(x=>x.start>=1.2&&x.start<3.4),a=question?.start??2,b=Math.min(7,Math.max(a+3,question?.end??6)),z=(m.inAt-b)/3;
+  let times=[0,a,a+(b-a)*.55,b,b+z,b+2*z,m.inAt,m.outAt];
+  let ids=[[0,33,4,100,2,8,1],[14,47,15,1,19,8,2],[42,3,35,100,21,8,1]][m.take-1];
+  for(let i=0;i<ids.length;i++){
+   const a=times[i],b=times[i+1];if(a>=D||a>=b)continue;
+   seq.push({asset:ids[i],a,b:Math.min(b,D),text:lines.filter(x=>x.end>a&&x.start<b).map(x=>x.text).join(' '),cue:['print','cut','shock','cut','cut','lens','flash'][i],push:i!==3&&i!==6,brand:i===6})
+  }
+  cursor=seq.at(-1).b;if(D-cursor<1.2)seq.at(-1).b=cursor=D
+ }
+ const rules=[
+ [/scissors|cut.*hair/i,[12,10]], [/ribbon|braid/i,[41,10,39]], [/button/i,[37]], [/twins|two girls/i,[9]], [/grand.*(?:girl|child)|girl.*grand/i,[50,38,43]],
+ [/album|old book|diary/i,[49,26]], [/camera|shutter|lens/i,[8,21]], [/exhibition|ferris|fun ?fair|carnival|fairground/i,[1,2]], [/curtain|velvet/i,[19,18]],
+ [/photo ?booth|photo (?:machine|cabin)|booth/i,[2,21,19]], [/knock|door/i,[52,46,53]], [/window|shadow/i,[53]], [/grandma|grandmother|granny|old (?:woman|lady)|elderly (?:lady|woman)/i,[15,32,35]],
+ [/mother|mommy|\bmom\b|\bmum\b/i,[47,46,45]],[/balu|baloo|brother|young man/i,[5,48,13]],[/siri|siree|sister|young woman/i,[3,33,13]], [/little girl|daughter|chinn?i|girl in (?:a )?red/i,[25,38,39]],
+ [/photograph|photos?|pictures?/i,[14,0,33,42,50,28]], [/stories|unseen files|channel|subscribe/i,[49,8,21]]];
+ for(let s of shots){
+  if(s.b<=cursor)continue;s.a=Math.max(cursor,s.a);if(seq.length&&s.b-s.a<1.1){seq.at(-1).b=s.b;continue}
+  const words=s.text,r=rules.find(x=>x[0].test(words)),opts=r?.[1]||[21,49,8,1,19,53,42,2,28,52];
+  let n=(counts[opts]||0)+m.take-1,id=opts[n%opts.length];if(seq.at(-1)?.asset===id&&opts.length>1)id=opts[++n%opts.length];counts[opts]=n+2-m.take;
+  const find=table=>table.find(([p])=>new RegExp('\\b(?:'+p+')\\b','i').test(words))?.[1];
+  let person=find(people),prop=find(objects),place=find(locations)||locations.find(x=>s.prompt.includes(x[1]))?.[1]||(photo?'a velvet photo booth at a London fair':'a shadowy interior lit by an amber lamp');
+  s.fallback=r?id:/ghost|person|girl|man|woman/i.test(words)?53:49;
+  if(album||(!fresh&&r&&(photo||/knock|camera|album|diary|window|shadow|siri|balu|grandmother|granny|sister|brother|mother/i.test(words))))s.asset=id;
+  else if(fresh&&person&&!/ghost|apparition|spirit/i.test(words)){
+   s.portrait=true;s.prompt='A single '+person+', '+(prop?prop+' in the foreground, ':'')+place+'. Live action western thriller movie still, one complete face in the central third, eye level chest up framing with room above the hair, expressive natural eyes, restrained concern, realistic skin texture, soft amber practical light, cool shadows, 50mm lens. No lettering.'
+  }else{
+   s.prompt=[['wide angle photograph','detailed closeup','low angle movie still','over the shoulder shot'][s.id%4],prop||(person?'Distant backlit silhouette seen from behind':(find(locations)||s.prompt.split(',').slice(1,3).join(', '))),place,'blue hour, realistic dramatic lighting, gold highlights, 35mm, fine texture, cinematic mystery thriller'].filter(Boolean).join(', ')
+  }
+  seq.push(s)
+ }
+ return seq.map((s,id)=>({...s,id}))
+}
+const FPS=24,clamp=x=>Math.min(1,Math.max(0,x));
+async function mixTrack(pcm,shots,volume,R=24000,signal=null){
+ let N=pcm.length,D=N/R,buf=new Float32Array(N);
+ const {sin,PI,exp}=Math;
+ function tone(t,d,f,A,k=0){
+   let at=Math.round(t*R),end=Math.min(N,at+Math.floor(R*d)),low=0;
+   for(let j=Math.max(0,at);j<end;j++){
+    let x=(j-at)/R,u=x/d,w=2*PI*x*f,y=0;
+    if(k===1)y=(sin(w+.5*sin(2*x))+.5*sin(w+1.5*x)+.17*sin(w*2))*sin(PI*u)**1.4;
+    else if(k===2)y=sin(w+12*(1-exp(-18*x)))*exp(-4*u)*(1-exp(-120*x));
+    else if(k>=3){low+=(Math.random()*2-1-low)*Math.min(.98,6*f/R);y=low*1.7*(k===3?sin(PI*u)**2:exp(-8*u))}
+    else y=(sin(w)+.32*sin(w*2.002)+.12*sin(w*3.91))*exp(-5*u)*(1-exp(-60*x));
+    buf[j]+=A*y*Math.min(1,(1-u)*100)
+   }
+ }
+ if(volume>0){
+  for(let i=0;i*6<D;i++){
+   if(i%4===0){signal?.throwIfAborted();await sleep(1)}
+   let f=[55,55,51.91,43.65,55,58.27,49,41.2][i%8];
+   [1,2,3,4.01].forEach((k,j)=>tone(i*6,12,f*k,[.016,.010,.006,.004][j],1));
+   if(i%3!==2)(i%2?[8,7.55,6,4]:[4,6,8.47,8]).forEach((k,j)=>{if(j!==2||i%4!==1)tone(i*6+j*1.25,4,f*k,j?.006:.010)})
+  }
+  for(let {id,a,b,cue} of shots){
+    if(id&&(['flash','shock','knock'].includes(cue)||id%7===4)){
+     tone(a-2.8,3,700,.009,3);tone(a,2.6,47,.052,2);tone(a,4,1746,.003)
+    }
+    if(cue==='print'){tone(.03,.4,2300,.034,4);tone(.11,.21,268,.032,2);tone(.12,2,440,.009)}
+    if(cue==='lens'){tone(b-.85,.72,1040,.022,3);tone(b-.13,.08,2600,.037,4);tone(b-.045,.095,310,.032,2)}
+    if(cue==='flash')for(let d of [0,.083]){tone(a+d,.15,3400,.032,4);tone(a+d,.1,370,.04,2)}
+    if(cue==='knock')for(let d of [0,.72,1.53]){tone(a+d,.55,119,.068,2);tone(a+d,.2,880,.035,4)}
+    if(cue==='shock')for(let t=a;t<Math.min(b,a+7);t+=Math.max(.78,1.32-.08*(t-a))){tone(t,.64,58,.028,2);tone(t+.23,.43,66,.016,2)}
+  }
+ }
+ let env=0,peak=0;for(let i=0;i<N;i++)peak=Math.max(peak,Math.abs(pcm[i]));let gain=Math.min(2,.9/(peak||1));
+ for(let i=0;i<N;i++){
+   let v=pcm[i]*gain;env+=(Math.abs(v)-env)*(Math.abs(v)>env?.006:.00023);let m=volume*.013*(1-.43*clamp(env*8))*Math.min(1,i/R*6,(N-i)/R/Math.min(2.4,D/12));
+   buf[i]=Math.max(-.99,Math.min(.99,v+buf[i]*m))
+ }
+ return buf
+}
+// A permanent, original channel identity. These assets never pass through an image model.
+const BRAND_NAMES=['logo.png','intro.mp4','outro.mp4','intro.mp3','outro.mp3','welcome.jpg','call.jpg','support.jpg','phrase.jpg'];
+const BRAND_TIMES={intro:339/24,outro:354/24};
+function brandURL(name){return 'brand/'+name}
+function brandSettings(lines,D,trial,mode){
+ const head=lines.filter(x=>x.start<43);
+ const welcome=head.find(x=>/welcome (?:to|back)|unseen files|unseen file[s ]*telugu|unseen [fp]i[lm]/i.test(x.text));
+ const endline=lines.find(x=>x.start>=Math.max(21,D-37)&&/subscribe|support (?:us|our)|meet again|see you (?:soon|in|again)|until then|behind every dark|next mystery/i.test(x.text));
+ let introStart=0,introEnd=0,outroStart=D;
+ const includesStart=mode==='embedded'||(mode==='auto'&&!!welcome);
+ const includesEnd=mode==='embedded'||(mode==='auto'&&!!endline);
+ if(includesStart){
+  let pre=welcome?head.find(x=>x.start>=welcome.start-8.7&&x.start<welcome.start&&/stories (of|that)|untold stories|world|truths hidden/i.test(x.text)):null;
+  introStart=pre?.start??(welcome?.start??0);
+  let sub=welcome?head.find(x=>x.start>=welcome.start&&x.start< welcome.end+7&&/subscribe|support.*channel/i.test(x.text)):null;
+  introEnd=Math.min(D,Math.max(introStart+1.5,sub?.end??welcome?.end??BRAND_TIMES.intro));
+ }
+ if(includesEnd&&!trial)outroStart=Math.max(introEnd,Math.max(0,D-BRAND_TIMES.outro));
+ let lead=includesStart?0:BRAND_TIMES.intro,tail=includesEnd||trial?0:BRAND_TIMES.outro;
+ const spans=[];
+ if(lead)spans.push({name:'intro',a:0,b:lead,voice:true});
+ else if(introEnd>introStart)spans.push({name:'intro',a:introStart,b:introEnd});
+ if(tail)spans.push({name:'outro',a:D+lead,b:D+lead+tail,voice:true});
+ else if(!trial&&outroStart<D-.1)spans.push({name:'outro',a:lead+outroStart,b:lead+D});
+ return {lead,tail,total:lead+D+tail,spans,includesStart,includesEnd,introEnd}
+}
+async function channelEdit(canvas,shots,meta,pcm,regularPrepare,signal,settings){
+ const get=async name=>{let r=await fetch(brandURL(name),{signal});if(!r.ok)throw Error('Missing channel asset '+name);return await r.blob()};
+ const {lead,tail,total,spans}=settings,D=pcm.length/24000;
+ const g=canvas.getContext('2d',{alpha:false}),W=canvas.width,H=canvas.height;
+ const logo=await createImageBitmap(await get('logo.png'));
+ const shape={...meta,inAt:Infinity,outAt:Infinity,trial:true};
+ const body=painting(canvas,shots,D,shape);
+ const track=new Float32Array(Math.round(total*24000));track.set(pcm,Math.round(lead*24000));
+ const R=24000,media={},cleanup=[],stills={};
+ let lib;
+ try{lib=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.32.0/dist/bundles/mediabunny.min.mjs')}catch{}
+ for(const part of spans){
+   signal.throwIfAborted();
+   const name=part.name;
+   if(part.voice){
+     let audio=await new OfflineAudioContext(1,R,R).decodeAudioData(await(await get(name+'.mp3')).arrayBuffer());
+     let dst=Math.round(part.a*R);
+     track.set(audio.getChannelData(0).subarray(0,Math.min(track.length-dst,Math.round((part.b-part.a)*R))),dst)
+   }
+   if(lib&&window.VideoDecoder)try{
+    const blob=await get(name+'.mp4');
+    const source=new lib.Input({formats:[lib.MP4],source:new lib.BlobSource(blob)});
+    cleanup.push(()=>source.dispose?.());
+    const video=await source.getPrimaryVideoTrack();
+    if(video&&await video.canDecode()){
+     const sink=new lib.CanvasSink(video,{width:W,height:H,poolSize:3});
+     const it=sink.canvases();
+     media[name]={it,index:-1,current:null};
+     cleanup.push(()=>it.return().catch(()=>{}))
+    }
+   }catch(e){if(signal.aborted)throw e}
+ }
+ const getStill=async n=>stills[n]??(stills[n]=await createImageBitmap(await get(n+'.jpg')));
+ let current=null,img=null,matte=0;
+ async function prepare(t){
+   signal.throwIfAborted();
+   current=spans.find(p=>t>=p.a&&t<p.b);img=null;matte=0;
+   if(!current)return regularPrepare(Math.min(D,Math.max(0,t-lead)));
+   const {a,b,name}=current;
+   const u=clamp((t-a)/(b-a));
+   // A supplied welcome shorter than the master uses its first, title-only part.
+   const span=!current.voice&&name==='intro'&&b-a<10?8.5:BRAND_TIMES[name];
+   const pos=Math.min(Math.round(span*24)-1,Math.floor(u*span*24+1e-5));
+   const m=media[name];
+   if(m)try{
+    while(m.index<pos){let r=await m.it.next();if(r.done)break;m.index++;m.current=r.value.canvas}
+    img=m.current
+   }catch{media[name]=null}
+   if(!img){
+    img=await getStill(name==='intro'?(pos>=216?'call':'welcome'):(pos<225?'support':'phrase'));
+    matte=1-clamp(Math.min(t-a,b-t)*4)
+   }
+ }
+ function draw(t){
+  if(current&&img){
+   g.globalAlpha=1;g.drawImage(img,0,0,W,H);draw.key=t-current.a<1/24;
+   if(matte){g.fillStyle='#030406';g.globalAlpha=matte;g.fillRect(0,0,W,H);g.globalAlpha=1}
+   return
+  }
+  let x=Math.min(D,Math.max(0,t-lead));body(x);
+  draw.key=body.key||x<1/24;
+  // The full logo is kept intact in a circular safe area. Channel cards carry the wordmark.
+  let h=Math.round(.126*H),r=h/2,cx=W-W*.033-r,cy=H*.051+r;
+  g.save();g.globalAlpha=.89;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();g.drawImage(logo,cx-r,cy-r,h,h);g.restore()
+ }
+ return {prepare,draw,track,total,close:async()=>{for(let fn of cleanup.reverse())try{await fn()}catch{};logo.close();for(let im of Object.values(stills))im.close()}}
+}
+function showBrandAssets(){
+ $('channelMark').src=brandURL('logo.png');
+ for(let a of document.querySelectorAll('[data-brand]'))a.href=brandURL(a.dataset.brand);
+ for(let btn of document.querySelectorAll('[data-watch]'))btn.onclick=()=>{
+   let v=$('brandPlayer');$('listen').pause();$('final').pause();v.src=brandURL(btn.dataset.watch);v.hidden=false;v.play().catch(()=>{});v.scrollIntoView({behavior:'smooth',block:'center'})
+ }
+}
+
+function painting(c,shots,D,meta){
+ const g=c.getContext('2d',{alpha:false}),W=c.width,H=c.height,k=W/1280,pi=Math.PI;
+ let grad=g.createRadialGradient(W*.5,H*.43,H*.2,W*.5,H*.45,W*.62);
+ grad.addColorStop(0,'#06050900');grad.addColorStop(.55,'#05081b0e');grad.addColorStop(1,'#030815bb');
+ const glow=g.createRadialGradient(0,0,0,0,0,1);glow.addColorStop(0,'#ffc992b0');glow.addColorStop(.25,'#ffa24a52');glow.addColorStop(1,'#f7581700');
+ let pos=0;
+ const ease=u=>u*u*(3-2*u);
+ function light(x,y,r,a,s=1){
+  g.save();g.globalCompositeOperation='screen';g.globalAlpha=clamp(a);
+  g.translate(x,y);g.scale(r,r*s);g.fillStyle=glow;g.fillRect(-1,-1,2,2);g.restore()
+ }
+ function scene(o,u,t){
+   const a=.56*u+.44*ease(u),v=o.push||o.id%3?a:1-a;
+   const face=[3,4,5,6,7,13,15,25,31,33,35,38,39,43,45,47,48].includes(o.asset)||o.portrait;
+   const lens=o.cue==='lens',shock=o.cue==='shock',desk=o.cue==='print';
+   const z=1.009+(face?.049:desk?.117:lens?.29:o.asset===2?.15:.105)*v+(shock?.036*(1-Math.exp(-17*u)):0);
+   let w=W*z,h=w*o.img.height/o.img.width;if(h<H){w*=H/h;h=H}
+   let x=(W-w)*(lens?.545:face?.49:desk?.46:.27+.45*(o.id%2?1-a:a)),y=(H-h)*(face?.29:desk?.63:lens?.55:.43+.18*a);
+   g.drawImage(o.img,x,y,w,h);
+   if(desk||o.asset===33){
+     const center=W*(desk?(-.17+u*1.46):(.68+.48*u)),band=W*.17;
+     const glare=g.createLinearGradient(center-band,0,center+band,H*.14);
+     glare.addColorStop(0,'#fcd7af00');glare.addColorStop(.52,desk?'#ffd99b31':'#ffe3ae16');glare.addColorStop(1,'#fce5c000');
+     g.fillStyle=glare;g.fillRect(0,0,W,H)
+   }
+   if(lens){light(x+w*(.46+u*.155),y+h*(.37+u*.14),w*.056,.32);light(x+w*(.5+u*.155),y+h*.44,w*.15,.17,.036)}
+   if(o.asset===2||o.asset===1){
+     const bulbs=o.asset===2?[[.31,.18],[.41,.067],[.552,.041],[.67,.156],[.78,.28],[.895,.48],[.125,.243]]:[[.75,.225],[.586,.44],[.296,.575],[.478,.446],[.91,.63]];
+     for(const [xx,yy] of bulbs)light(x+w*xx,y+h*yy,w*.047,.32+.19*Math.sin(5*t+xx*46))
+   }
+ }
+ function label(text,y,sz,alpha=1,space=0,sans=false,tint='#fff0cf'){
+   if(!text||alpha<=0)return;g.save();g.globalAlpha=clamp(alpha);
+   g.fillStyle=tint;g.textAlign='center';g.textBaseline='middle';
+   g.shadowColor='#050306';g.shadowBlur=12*k;g.shadowOffsetY=k*2;
+   g.font=(sans?'600 ':'bold ')+sz*k+'px '+(sans?'Arial,sans-serif':'Georgia,"Noto Serif Telugu","Noto Sans Telugu",serif');
+   if('letterSpacing'in g)g.letterSpacing=space*k+'px';
+   g.fillText(text,W/2+space*k/2,y*k,W*.89);g.restore()
+ }
+
+ return function draw(t){
+   while(pos+1<shots.length&&shots[pos+1].a<=t)pos++;
+   while(pos>0&&shots[pos].a>t)pos--;
+   let o=shots[pos],j=t-o.a,blend=clamp(j/.24);draw.key=j<1/FPS;
+   g.globalAlpha=1;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   if(pos>0&&!o.cue&&!o.portrait&&o.asset==null&&blend<1){scene(shots[pos-1],1,t);g.globalAlpha=ease(blend)}
+   let u=clamp(j/(o.b-o.a));scene(o,u,t);g.globalAlpha=1;
+   g.fillStyle=grad;g.fillRect(0,0,W,H);
+   if(o.cue==='flash'){g.globalAlpha=.57*Math.exp(-15*j);g.fillStyle='#ffe6c2';g.fillRect(0,0,W,H)}
+   if(o.cue==='dim'||o.asset===21){g.globalAlpha=.11+.092*Math.cos(t*4.2)+.03*Math.sin(33*t);g.fillStyle='#03020d';g.fillRect(0,0,W,H)}
+   if(o.cue==='shock'){g.globalAlpha=.24*Math.exp(-7*j);g.fillStyle='#160109';g.fillRect(0,0,W,H)}
+   g.fillStyle='#ffdc99';
+   for(let i=1;i<64;i++){
+    g.globalAlpha=.058*(1+Math.sin(i*31+t));g.beginPath();
+    g.arc(k*((i*731.24+t*(4+i%12)+20*Math.sin(t*.6+i))%1320-20),H-k*((i*367.4+t*(6+i%17))%720),k*(.7+i%3),0,6.29);g.fill()
+   }
+   if(o.cue==='lens'){
+     const close=clamp((u-.73)/.27);g.save();g.translate(W*.51,H*.50);g.rotate(close*.6);
+     g.fillStyle='#07070b';g.globalAlpha=.96;let r=W*.64*(1-ease(close));
+     for(let i=0;i<8;i++){g.rotate(pi/4);g.fillRect(-W,r,2*W,W)}g.restore()
+   }
+   g.globalAlpha=1;const fade=(x,y)=>clamp(Math.min(t-x,y-t)*2.9);
+   const title=meta.title?fade(meta.titleAt,Math.min(meta.titleAt+4,D)):0;
+   if(title>0){g.fillStyle='#050409';g.globalAlpha=.72*title;g.fillRect(0,0,W,H);g.globalAlpha=1;label(meta.title,356,75,title)}
+   g.globalAlpha=1-clamp(Math.min(.42+t*4,(D-t)*2.4));g.fillStyle='#020204';g.fillRect(0,0,W,H);g.globalAlpha=1
+ }
+}
+async function capabilities(W,H){
+ const cfg={codec:W===1920?'avc1.420028':'avc1.42001f',width:W,height:H,bitrate:W===1920?8200000:4400000,framerate:FPS,avc:{format:'avc'},latencyMode:'quality'};
+ if(window.VideoEncoder&&window.AudioEncoder&&window.AudioData&&window.VideoFrame){
+  try{if((await VideoEncoder.isConfigSupported(cfg)).supported){
+    for(let codec of ['mp4a.40.2','opus']){
+     const ac={codec,numberOfChannels:1,sampleRate:48000,bitrate:128000};
+     if((await AudioEncoder.isConfigSupported(ac)).supported)return {cfg,ac}
+    }
+  }}catch{}
+ }
+ if(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream){
+   const type=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp8,opus'].find(x=>MediaRecorder.isTypeSupported(x));
+   if(type)return {type}
+ }
+ throw Error('ఈ బ్రౌజర్ వీడియో సేవ్ చేయలేదు. తాజా Chrome లో తెరువు.')
+}
+async function exportFile(c,draw,pcm,config,signal,onframe,ctx,prepare){
+ const D=pcm.length/24000;
+ if(config.type){
+  const stream=c.captureStream(FPS),dest=ctx.createMediaStreamDestination(),src=ctx.createBufferSource(),a=ctx.createBuffer(1,pcm.length,24000);
+  a.copyToChannel(pcm,0);src.buffer=a;src.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0]);
+  let rec=new MediaRecorder(stream,{mimeType:config.type,videoBitsPerSecond:8200000,audioBitsPerSecond:128000});
+  return await new Promise((ok,no)=>{
+   let raf,parts=[];let ended=false;function stop(){if(ended)return;ended=true;cancelAnimationFrame(raf);src.stop();if(rec.state!=='inactive')rec.stop();stream.getTracks().forEach(t=>t.stop())}
+   signal.onabort=stop;
+   rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+   rec.onerror=e=>{stop();no(e.error||Error('Recording failed'))};
+   rec.onstop=()=>{signal.onabort=null;if(!parts.length||signal.aborted)return no(Error('Stopped'));ok(new Blob(parts,{type:config.type}))};
+   draw(0);rec.start(2000);let start=ctx.currentTime;src.onended=stop;src.start();
+   async function step(){if(ended)return;try{const t=ctx.currentTime-start;await prepare(t);if(!ended){draw(t);onframe(t/D);raf=requestAnimationFrame(step)}}catch(e){stop();no(e)}}step()
+  })
+ }
+ const m=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.32.0/dist/bundles/mediabunny.min.mjs');
+ let file,writer,target;
+ try{
+   const root=await navigator.storage.getDirectory();file=await root.getFileHandle('unseen-export.mp4',{create:true});writer=await file.createWritable();
+   target=new m.StreamTarget(new WritableStream({write:packet=>writer.write(packet)}),{chunked:true,chunkSize:2097152})
+ }catch{await writer?.abort().catch(()=>{});writer=null;target=new m.BufferTarget()}
+ const {cfg,ac}=config,N=Math.ceil(FPS*D),total=pcm.length*2;
+ const output=new m.Output({target,format:new m.Mp4OutputFormat({fastStart:'reserve'})});
+ const video=new m.CanvasSource(c,{codec:'avc',fullCodecString:cfg.codec,bitrate:cfg.bitrate,latencyMode:'quality',keyFrameInterval:2});
+ const audio=new m.AudioBufferSource({codec:ac.codec==='opus'?'opus':'aac',bitrate:160000});
+ output.addVideoTrack(video,{frameRate:FPS,maximumPacketCount:N+4});output.addAudioTrack(audio,{maximumPacketCount:Math.ceil(D*104)+16});
+ try{
+  await output.start();let cursor=0;
+  for(let i=0;i<N;i++){
+    signal.throwIfAborted();let t=i/FPS;await prepare(t);draw(t);
+    await video.add(t,1/FPS,{keyFrame:i===0||draw.key===true});
+    if(cursor<total&&cursor<=(i+1)*2000){
+     let n=Math.min(12000,total-cursor),buf=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:48000}),a=buf.getChannelData(0);
+     for(let j=0;j<n;j++){let x=cursor+j,k=x>>1;a[j]=x%2?(pcm[k]+(pcm[k+1]??pcm[k]))*.5:pcm[k]}
+     await audio.add(buf);cursor+=n
+    }
+    if(i%8===0){onframe(i/N);await sleep(1)}
+  }
+  video.close();audio.close();await output.finalize();
+  if(writer){await writer.close();writer=null;return await file.getFile()}
+  return new Blob([target.buffer],{type:'video/mp4'})
+ }finally{if(output.state==='started')await output.cancel().catch(()=>{});if(writer)await writer.abort().catch(()=>{})}
+}
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),c=$('screen');
+let inputURL='',outURL='',job=null,prevURL='';
+async function recover(){
+ const a=$('recover');a.hidden=true;a.removeAttribute('href');if(prevURL)URL.revokeObjectURL(prevURL);
+ try{
+  const dir=await navigator.storage.getDirectory(),f=await(await dir.getFileHandle('unseen-export.mp4')).getFile();
+  if(f.size>2000&&!job){a.href=prevURL=URL.createObjectURL(f);a.hidden=false}
+ }catch{}
+}
+recover();
+function show(text,hint='',percent=null,error=false){
+ $('message').textContent=text;$('message').classList.toggle('bad',error);$('hint').textContent=hint;$('track').hidden=percent==null;
+ if(percent!=null)$('pct').style.width=Math.min(100,percent)+'%'
+}
+function clock(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function wave(pcm){
+ let path='';for(let j=0;j<105;j++){
+  let x=60+j*5,h;
+  if(pcm){let stride=Math.floor(pcm.length/105),mx=0;for(let i=j*stride;i<(j+1)*stride;i+=13)mx=Math.max(mx,Math.abs(pcm[i]));h=2+mx*85}
+  else h=2+Math.abs(Math.cos(j*4.15)*Math.sin(.14*j)*Math.sin(Math.PI*j/104))*94
+  path+='M'+x+' '+(180-h).toFixed(2)+'V'+(180+h).toFixed(2)
+ }
+ $('waveform').setAttribute('d',path)
+}
+wave();
+function panel(id){for(let name of ['art','screen','final'])$(name).hidden=name!==id}
+let stills=[];function reset(){ for(let u of stills)URL.revokeObjectURL(u);stills=[];$('list').replaceChildren();
+ $('final').pause();$('final').removeAttribute('src');$('final').load();$('dl').hidden=$('board').hidden=true;
+ if(outURL)URL.revokeObjectURL(outURL);outURL='';panel('art');
+}
+$('pick').onchange=()=>{
+ let file=$('pick').files[0];$('trial').disabled=$('go').disabled=!file;
+ if(!file)return;reset();if(inputURL)URL.revokeObjectURL(inputURL);
+ $('listen').src=inputURL=URL.createObjectURL(file);$('listen').hidden=false;
+ $('name').textContent=file.name;$('meta').textContent=(file.size/1e6).toFixed(1)+' MB · మార్చడానికి నొక్కు';
+ $('timer').textContent='00:00';wave();show('వాయిస్ ఎంపికైంది',$('need').textContent)
+}
+$('listen').onloadedmetadata=()=>{if(Number.isFinite($('listen').duration))$('timer').textContent=clock($('listen').duration)};
+$('music').oninput=()=>$('vol').textContent=$('music').value+'%';
+$('size').onchange=()=>$('format').textContent=($('size').value==1920?'1080':'720')+'p · 24 FPS';
+$('cancel').onclick=()=>job?.abort();
+$('clear').onclick=async()=>{
+ if(job||!confirm('సేవ్ చేసుకున్న వీడియోలు అలాగే ఉంటాయి. ఈ బ్రౌజర్‌లో ప్రాజెక్ట్ కాపీలు తొలగించాలా?'))return;
+ reset();$('recover').hidden=true;if(prevURL)URL.revokeObjectURL(prevURL);try{await caches.delete('unseen-story-v3');const root=await navigator.storage?.getDirectory();await root?.removeEntry('unseen-export.mp4').catch(()=>{});show('ప్రాజెక్ట్ క్యాష్ తొలగించాం.')}catch{show('బ్రౌజర్ లో Site data చెక్ చెయ్యి.')}
+};
+function work(data,transfer,signal,pulse,shot,partial){
+ return new Promise((yes,no)=>{
+  signal.throwIfAborted();
+  let url=URL.createObjectURL(new Blob(['('+brain.toString()+')()'],{type:'text/javascript'}));
+  let worker=new Worker(url,{type:'module'});
+  function finish(error,x){worker.terminate();URL.revokeObjectURL(url);signal.removeEventListener('abort',stop);error?no(error):yes(x)}
+  function stop(){finish(Error('Stopped'))}
+  signal.addEventListener('abort',stop,{once:true});
+  worker.onmessage=({data:r})=>{
+   if(r.partial)partial?.(r.partial);else if(r.error)finish(Error(r.error));else if(r.done)finish(null,r.answer);else if(r.shot)shot(r.shot);else pulse(r.text,r.n)
+  };
+  worker.onerror=e=>finish(Error(e.message||'AI worker ఆగింది. డివైస్ మెమరీ, నెట్ చెక్ చెయ్యి.'));
+  worker.postMessage(data,transfer)
+ })
+}
+async function make(trial){
+ if(job)return;
+ const file=$('pick').files[0];if(!file)return;
+ const ctrl=job=new AbortController(),sig=ctrl.signal;
+ const meta={title:$('title').value.trim(),channel:$('channel').value.trim()||'UNSEEN FILES TELUGU'};
+ let edit; $('brandPlayer').pause();let lock,ctx,shots=[],cache,cacheMsg='';
+ reset();$('recover').hidden=true;$('listen').pause();$('controls').disabled=$('clear').disabled=true;$('cancel').hidden=false;
+ $('grid').classList.add('working');
+ try{
+  if(!window.isSecureContext||!window.Worker||!window.OffscreenCanvas)throw Error('Chrome లో HTTPS సైట్ ద్వారా తెరువు.');
+  ctx=new AudioContext();await ctx.resume();try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  c.width=+$('size').value;c.height=c.width*9/16;
+  show('ఆడియో సిద్ధమవుతోంది…','',1);
+  const cfg=await capabilities(c.width,c.height);
+  const ext=cfg.type?.includes('webm')?'webm':'mp4',fmt=(c.height+'p · '+ext.toUpperCase());
+  let bytes=await file.arrayBuffer();
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+  const ac=new OfflineAudioContext(1,24000,24000);
+  let src=await ac.decodeAudioData(bytes);bytes=null;
+  const length=Math.min(src.length,trial?15*24000:src.length),D=length/24000;
+  if(D<.5)throw Error('కనీసం ఒక సెకను ఆడియో పెట్టు.');
+  let pcm=src.getChannelData(0).slice(0,length);
+  for(let k=1;k<src.numberOfChannels;k++){let next=src.getChannelData(k);for(let i=0;i<length;i++)pcm[i]+=next[i]}
+  if(src.numberOfChannels>1)for(let i=0;i<length;i++)pcm[i]/=src.numberOfChannels;
+  src=null;wave(pcm);$('timer').textContent=clock(D);
+  try{cache=await caches.open('unseen-story-v3')}catch{cacheMsg=' · cache unavailable'}
+  const root=location.origin+'/unseen-local/'+digest+'-'+length+'-';
+  const put=async(path,x)=>{try{await cache?.put(root+path,new Response(x))}catch{cacheMsg=' · cache full'}};
+  const get=async path=>{try{return await cache?.match(root+path)}catch{}};
+  const notify=(a,b)=>((t,n)=>show(t,fmt+' · ట్యాబ్ తెరిచి ఉంచు'+cacheMsg,a+b*n));
+  let transcript=await get('speech'),lines;
+  if(transcript)lines=await transcript.json();else{
+   const oc=new OfflineAudioContext(1,Math.round(D*16000),16000);
+   const source=oc.createBufferSource();source.buffer=oc.createBuffer(1,length,24000);source.buffer.copyToChannel(pcm,0);source.connect(oc.destination);source.start();
+   let speech=(await oc.startRendering()).getChannelData(0).slice();
+   let partial=await(await get('interim'))?.json(),saving=Promise.resolve();
+   lines=await work({stage:'words',pcm:speech,partial},[speech.buffer],sig,notify(3,24),null,x=>{saving=saving.then(()=>put('interim',JSON.stringify(x)))});
+   await saving;
+   if(lines.length)await put('speech',JSON.stringify(lines))
+  }
+  sig.throwIfAborted();
+  meta.mode=$('casting').value;meta.take=+$('version').value;meta.trial=trial;
+  shots=direct(plan(lines,D,+$('pace').value),lines,D,meta);
+  const settings=brandSettings(lines,D,trial,$('brandMode').value);
+  let missing=[],writes=[],map=new Map();
+  const group='v12-'+meta.mode+'-'+$('pace').value+'-'+meta.take+'-'+encodeURIComponent(meta.title)+'-';
+  $('sceneHead').textContent=shots.length+' సీన్లు · HD ఫొటోలు';$('list').replaceChildren();$('board').hidden=false;
+  async function plate(n){
+   if(!map.has(n))map.set(n,fetch('stills/'+n+'.jpg',{signal:sig}).then(r=>{if(!r.ok)throw Error('Scene unavailable '+n);return r.blob()}));
+   return await map.get(n)
+  }
+  for(let s of shots){
+   const el=s.el=document.createElement('div'),b=document.createElement('b');b.textContent=clock(settings.lead+s.a);el.append(b,document.createTextNode(s.text));$('list').append(el);
+   if(s.asset!=null){s.blob=await plate(s.asset);continue}
+   let r=await get(group+s.id);
+   if(r)s.blob=await r.blob();else missing.push(s)
+  }
+  const seedFor=s=>(((parseInt(digest.slice(0,8),16)^(meta.take*104729))+(s.id+1)*7919)>>>0);
+  if(missing.length){
+    let cpu=$('device').value==='cpu',pro=meta.mode==='flux';
+    const phase=async(stage,data,fn,shot)=>{
+     try{return await work({stage,cpu,...data},[],sig,fn,shot)}
+     catch(e){if(cpu||sig.aborted||/download|fetch|HTTP/i.test(e.message))throw e;cpu=true;show('CPU తో మళ్ళీ ప్రయత్నిస్తున్నా',e.message);return await work({stage,cpu,...data},[],sig,fn,shot)}
+    };
+    const raw=({id,blob})=>{shots[id].raw=blob;writes.push(put(group+'raw-'+id,blob))};
+    let newShots=[];
+    for(const s of missing){let r=await get(group+'raw-'+s.id);if(r)s.raw=await r.blob();else newShots.push(s)}
+    if(newShots.length){
+      if(pro){
+       if(cpu)throw Error('FLUX.2 కోసం Auto · WebGPU ఎంచుకో. CPU అయితే ఫోన్ HD మోడ్ వాడు.');
+       await work({stage:'flux',items:newShots.map(s=>({id:s.id,prompt:s.prompt,seed:seedFor(s)}))},[],sig,notify(27,31),raw)
+      }else{
+       let ids=await work({stage:'tokens',prompts:newShots.map(o=>o.prompt)},[],sig,notify(27,1));
+       let hs=await phase('embeds',{ids},notify(28,6));
+       let features=newShots.map((o,i)=>({feature:hs[i],id:o.id,seed:seedFor(o)}));
+       await phase('pictures',{features},notify(34,24),raw)
+      }
+    }
+    const items=missing.map(o=>({id:o.id,blob:o.raw,portrait:!!o.portrait}));
+    await phase('finish',{items,pro,model:new Uint8Array(await (await fetch(YUNET_PATH,{signal:sig})).arrayBuffer())},notify(58,16),({id,blob,swap})=>{
+      let s=shots[id];if(swap){s.swap=true;s.asset=s.fallback??49;s.blob=null}
+      else{s.blob=blob;writes.push(put(group+id,blob))}
+    });
+    await Promise.all(writes);
+    for(let s of missing){if(s.swap)s.blob=await plate(s.asset);if(!s.blob)throw Error('Missing scene');s.raw=null}
+  }
+  for(const s of shots){
+   const url=URL.createObjectURL(s.blob);stills.push(url);
+   const link=document.createElement('a'),thumb=document.createElement('img');
+   link.href=url;link.className='still';link.download='Unseen-'+String(s.id+1).padStart(3,'0')+'.jpg';
+   thumb.loading='lazy';thumb.alt='Scene '+(s.id+1);thumb.src=url;
+   let span=document.createElement('span');span.textContent='↓ HD JPG · '+(s.swap?'Alternate':s.asset!=null?'Library':meta.mode==='flux'?'FLUX.2':'AI + Real-ESRGAN');
+   link.append(thumb,span);s.el.append(link)
+  }
+  $('sceneHead').textContent=shots.length+' ఫొటోలు · JPG డౌన్‌లోడ్'+(shots.some(s=>s.swap)?' · '+shots.filter(s=>s.swap).length+' alternate':'');
+  exporting=true;sig.throwIfAborted();show('మ్యూజిక్, సౌండ్ ఎఫెక్ట్స్…',fmt,75);
+  let loaded=-1;
+  const prepare=async time=>{
+   let ix=Math.max(0,loaded);
+   while(ix+1<shots.length&&shots[ix+1].a<=time)ix++;
+   if(ix===loaded)return;loaded=ix;
+   const required=new Set(shots.slice(Math.max(0,ix-1),ix+3).map(s=>s.id));
+   for(let s of shots)if(s.img&&!required.has(s.id)){s.img.close();s.img=null}
+   for(let id of required){sig.throwIfAborted();let s=shots[id];if(!s.img)s.img=await createImageBitmap(s.blob)}
+  };
+  await prepare(0);
+  await sleep(30);let mixed=await mixTrack(pcm,shots,+$('music').value,24000,sig);pcm=null;
+  show('ఛానల్ లోగో, ఇంట్రో, ఎండింగ్…',fmt,76);
+  edit=await channelEdit(c,shots,meta,mixed,prepare,sig,settings);mixed=null;
+  await edit.prepare(0);const draw=edit.draw;
+  $('timer').textContent=clock(edit.total);
+  draw(0);panel('screen');await ctx.resume();sig.throwIfAborted();
+  const result=await exportFile(c,draw,edit.track,cfg,sig,x=>show('వీడియో ఎడిటింగ్ · '+Math.round(x*100)+'%',fmt+' · '+clock(edit.total*x)+' / '+clock(edit.total)+' · ట్యాబ్ తెరిచి ఉంచు',76+24*x),ctx,edit.prepare);
+  sig.throwIfAborted();if(!result.size)throw Error('వీడియో సేవ్ కాలేదు.');
+  $('dl').href=$('final').src=outURL=URL.createObjectURL(result);
+  $('dl').download='Unseen-'+(trial?'test-':'')+Date.now()+'.'+ext;
+  $('dl').textContent='↓ Download '+ext.toUpperCase()+' · '+(result.size/1e6).toFixed(1)+' MB';
+  $('dl').hidden=false;panel('final');
+  $('final').onloadedmetadata=()=>{if($('final').paused&&$('final').duration>2)$('final').currentTime=.65};
+  show(trial?'టెస్ట్ వీడియో రెడీ':'ఫుల్ వీడియో రెడీ',fmt+' · '+clock(edit.total)+' · '+shots.length+' సీన్లు · పేజీ మూసే ముందు సేవ్ చేసుకో.',100)
+ }catch(e){
+   if(sig.aborted)show('ఆపేశాం.','అదే ఆడియోతో మళ్ళీ మొదలుపెట్టొచ్చు.');
+   else show('వీడియో పూర్తి కాలేదు',String(e.message||e)+' · సమస్య కొనసాగితే కింద సహాయం చూడు.',null,true)
+ }finally{
+  await edit?.close().catch(()=>{});for(let o of shots)o.img?.close();
+  await lock?.release().catch(()=>{});await ctx?.close().catch(()=>{});
+  $('cancel').hidden=true;$('controls').disabled=$('clear').disabled=false;job=null;exporting=false;if(!outURL)recover()
+ }
+}
+let exporting=false;
+$('go').onclick=()=>make(false);$('trial').onclick=()=>make(true)
+
+;
+$('casting').onchange=()=>{
+ let mode=$('casting').value;
+ $('need').textContent=mode==='flux'?'WebGPU, ఎక్కువ మెమరీ అవసరం · సుమారు 4 GB డౌన్‌లోడ్.':mode==='album'?'పాత షాట్ల నుంచే ఎంపిక · వాయిస్ మోడల్ సుమారు 250 MB.':'మొదటి డౌన్‌లోడ్ సుమారు 1.2 GB · Wi-Fi వాడు';
+ $('hint').textContent=$('need').textContent;
+ if(mode==='flux')$('device').value='auto'
+};
+/* YuNet model 2023mar
+MIT License
+
+Copyright (c) 2020 Shiqi Yu <shiqi.yu@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. */
+const YUNET_PATH='yunet.onnx';
+showBrandAssets();
+</script></body></html>
